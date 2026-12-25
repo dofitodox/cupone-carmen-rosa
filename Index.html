@@ -1,0 +1,182 @@
+HTML
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Carmen Rosa ❤️</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Georgia,serif;
+ background:linear-gradient(135deg,#7d1428,#250b19);
+ color:white;text-align:center;min-height:100vh;
+ padding:25px 15px;
+}
+.container{max-width:650px;margin:auto}
+h1{color:#ffe2b5}
+p{line-height:1.7}
+button{
+ border:0;border-radius:25px;padding:13px 22px;
+ background:#f5d5a4;color:#541323;
+ font-weight:bold;font-size:16px;cursor:pointer;
+ margin:8px;
+}
+.gift{font-size:85px;cursor:pointer;margin:25px}
+.card{
+ background:#fff8ed;color:#53202a;
+ border-radius:18px;padding:20px;margin:15px 0;
+ box-shadow:0 5px 18px #0005;
+}
+.coupons{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.coupon{
+ background:#fff8ed;color:#57202b;
+ border:2px dashed #bd8b61;border-radius:15px;
+ padding:16px 8px;
+}
+.coupon button{font-size:13px;padding:10px}
+.done{opacity:.55}
+.hidden{display:none}
+#letter{background:#fff0d8;color:#54202a}
+small{color:#f6d8bb}
+@media(max-width:420px){.coupons{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<section id="cover">
+ <h1>🎄 Una sorpresa para ti 🎄</h1>
+ <div class="gift" onclick="openGift()">🎁</div>
+ <h2>Para Carmen Rosa</h2>
+ <p>Con mucho cariño de parte de<br>
+ <strong>Daril Ortega</strong></p>
+ <button onclick="openGift()">Abrir mi regalo ❤️</button>
+</section>
+
+<main id="main" class="hidden">
+ <h1>Una pequeña cuponera para ti 💝</h1>
+ <p>Porque los momentos bonitos comienzan con pequeños detalles.</p>
+
+ <button onclick="toggleMusic()" id="musicBtn">⏸ Pausar música</button>
+
+ <div class="coupons" id="coupons"></div>
+
+ <div class="card">
+  <p>📅 Vigencia: del 15 de enero al 15 de marzo de 2027.</p>
+  <small>Cada cupón se puede canjear una sola vez.
+  Coordinaremos previamente cada experiencia.
+  Los planes serán de común acuerdo, sin compromisos.
+  Son personales e intransferibles.</small>
+ </div>
+
+ <div id="letter" class="card hidden">
+  <h2>💌 Una carta para ti</h2>
+  <p>Quería regalarte algo diferente y sacarte una sonrisa.
+  Me alegra haberte conocido y tener la oportunidad de
+  descubrir poco a poco lo bonita que puede ser tu compañía.</p>
+  <p>Espero que podamos compartir momentos especiales,
+  nuevas experiencias y muchas sonrisas.</p>
+  <p>A veces los pequeños detalles son el comienzo
+  de recuerdos muy bonitos.</p>
+  <p>Gracias por permitirme conocerte un poquito más. ❤️</p>
+  <p><strong>Con cariño, Daril Ortega.</strong></p>
+ </div>
+</main>
+</div>
+
+<script>
+const regalos=[
+ "🎁 Un regalo sorpresa",
+ "🏖️ Una salida a la playa",
+ "🎬 Una salida al cine",
+ "🍽️ Una cena especial",
+ "✨ Un deseo por cumplir",
+ "🎢 Una salida a los juegos de Coney Park"
+];
+
+let canjeados=JSON.parse(localStorage.getItem("canjeadosCR")||"[]");
+let audioCtx=null, musicTimer=null, musicOn=false;
+
+function openGift(){
+ document.getElementById("cover").classList.add("hidden");
+ document.getElementById("main").classList.remove("hidden");
+ startMusic();
+ renderCoupons();
+}
+
+function renderCoupons(){
+ const area=document.getElementById("coupons");
+ area.innerHTML="";
+ regalos.forEach((regalo,i)=>{
+  const usado=canjeados.includes(i);
+  const div=document.createElement("div");
+  div.className="coupon"+(usado?" done":"");
+  div.innerHTML=`<h3>${regalo}</h3>
+  <p>${usado?"❤️ Canjeado":"Un momento especial para compartir"}</p>
+  <button ${usado?"disabled":""} onclick="redeem(${i})">
+  ${usado?"Ya utilizado":"Canjear cupón"}</button>`;
+  area.appendChild(div);
+ });
+ if(canjeados.length===6)
+  document.getElementById("letter").classList.remove("hidden");
+}
+
+function redeem(i){
+ if(canjeados.includes(i))return;
+ if(confirm("¿Deseas canjear este cupón? ❤️")){
+  canjeados.push(i);
+  localStorage.setItem("canjeadosCR",JSON.stringify(canjeados));
+  renderCoupons();
+ }
+}
+
+// Música instrumental original generada en el navegador.
+function startMusic(){
+ if(musicOn)return;
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return;
+ audioCtx=audioCtx||new AC();
+ audioCtx.resume();
+ musicOn=true;
+ document.getElementById("musicBtn").textContent="⏸ Pausar música";
+ const melody=[261.63,329.63,392,329.63,293.66,349.23,440,349.23];
+ let n=0;
+ function note(freq,time,duration,type,volume){
+  const osc=audioCtx.createOscillator();
+  const gain=audioCtx.createGain();
+  osc.type=type;
+  osc.frequency.value=freq;
+  gain.gain.setValueAtTime(0,audioCtx.currentTime+time);
+  gain.gain.linearRampToValueAtTime(volume,audioCtx.currentTime+time+.08);
+  gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+time+duration);
+  osc.connect(gain);gain.connect(audioCtx.destination);
+  osc.start(audioCtx.currentTime+time);
+  osc.stop(audioCtx.currentTime+time+duration);
+ }
+ function play(){
+  if(!musicOn)return;
+  const t=n*1.8;
+  note(melody[n%8],0,1.5,"sine",.07);
+  note(melody[(n+2)%8]*2,0.35,.9,"sine",.025);
+  note([130.81,146.83,164.81,196][n%4],0,1.5,"triangle",.035);
+  n++;
+ }
+ play();
+ musicTimer=setInterval(play,1800);
+}
+
+function toggleMusic(){
+ if(!musicOn){
+  startMusic();
+ }else{
+  musicOn=false;
+  clearInterval(musicTimer);
+  if(audioCtx)audioCtx.suspend();
+  document.getElementById("musicBtn").textContent="▶ Reanudar música";
+ }
+}
+</script>
+</body>
+</html>
